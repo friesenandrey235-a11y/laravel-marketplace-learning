@@ -6,7 +6,7 @@ Ravi is ready to buy the desk lamp. Sign in, add the lamp to the cart, and choos
 
 ## Two tables keep two kinds of facts
 
-The orders table stores the buyer, the current status, and the total. The order_items table stores one row for each product line. It copies the product name and price into that row, along with the quantity and line total.
+The orders table stores the buyer, the seller, the current status, and the total. The order_items table stores one row for each product line. It copies the product name and price into that row, along with the quantity and line total.
 
 The order item is a snapshot. If a seller later changes the listing name or price, an order that was already placed still shows what Ravi ordered and what that price was then. The optional product foreign key can become null if a listing is removed; the saved snapshot remains.
 
@@ -27,13 +27,13 @@ Market Workshop runs on SQLite for easy local setup. SQLite does not demonstrate
 
 The orders route requires sign-in. OrderPolicy adds the resource-specific rule: the signed-in user ID must match the buyer ID stored on the requested order. The order list is also queried through the current user's orders relationship.
 
-This project treats one account as both a possible seller and buyer. There is no role column because the current features do not need separate account types.
+This project treats one account as both a possible seller and buyer. There is no role column because the current features do not need separate account types. A cart can contain products from one seller only, so the order has one clear seller who can process it in the next lesson.
 
 ## Try one status transition
 
 A buyer may cancel an order while its status is still placed. OrderPolicy checks both ownership and status. OrderController locks the order, returns each surviving product quantity to stock, and marks the order cancelled inside one transaction. A second cancellation is denied, so the same units cannot be restored twice.
 
-The demo has only two states: placed and cancelled. It does not pretend that a seller has packed or shipped a real order.
+This lesson introduces placed and cancelled. The next lesson adds seller confirmation and shipping states to this small demo workflow.
 
 ## Explore the files
 

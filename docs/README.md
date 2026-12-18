@@ -11,6 +11,7 @@ Use the catalog as the lesson. Open the app, choose a real marketplace action, t
 5. [Protect your listing](lessons/05-own-a-listing.md) — connect users to products and use a policy to check ownership before edits or deletion.
 6. [Keep a shopping cart](lessons/06-keep-a-cart-in-session.md) — store product IDs and quantities in a browser session and recalculate current prices.
 7. [Place a demo order](lessons/07-place-a-demo-order.md) — create an order and line items in one database transaction while reducing stock.
+8. [Process a seller order](lessons/08-process-a-seller-order.md) — scope the seller's order list and advance a status through policy-protected steps.
 
 ## Study each change
 
@@ -26,4 +27,4 @@ The declaration in `routes/web.php` creates the catalog's resource routes. To se
 php artisan route:list --path=products
 ```
 
-The next marketplace step is to add seller-side fulfillment states and practice a Todo app as a short optional exercise. The [Laravel documentation](https://laravel.com/docs) is a good reference after you have seen the idea work in Market Workshop.
+Next, students can compare this one-seller-per-order design with seller sub-orders for a larger marketplace, then practice a Todo app as a short optional exercise. The [Laravel documentation](https://laravel.com/docs) is a good reference after you have seen the idea work in Market Workshop.

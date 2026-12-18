@@ -7,7 +7,7 @@
         <div>
             <p class="eyebrow">Your shopping session</p>
             <h1>Shopping cart</h1>
-            <p class="lead">The cart keeps product IDs and quantities in your session. Current prices come from the database.</p>
+            <p class="lead">The cart keeps product IDs and quantities in your session. Current prices come from the database, and each demo order belongs to one seller.</p>
         </div>
     </div>
 
@@ -27,6 +27,10 @@
             <a class="button" href="{{ route('products.index') }}">Browse products</a>
         </section>
     @else
+        @if (! $singleSeller)
+            <p class="notice" role="status">This order must contain products from one seller. Remove older listings or items from another seller before checkout.</p>
+        @endif
+
         <section class="table-card" aria-label="Cart items">
             <div class="table-scroll">
                 <table>

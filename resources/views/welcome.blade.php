@@ -78,9 +78,14 @@
                 <p>Follow the seller foreign key and let a policy decide who can edit or delete each listing.</p>
             </article>
             <article class="lesson-card">
-                <span class="lesson-number">08 · PLACE A DEMO ORDER</span>
-                <h3>Turn a cart into an order</h3>
-                <p>See a session cart become related order rows while the app checks stock and keeps a price snapshot.</p>
+                <span class="lesson-number">08 · PROCESS AN ORDER</span>
+                <h3>Give the seller a next step</h3>
+                <p>Follow an order from placed to confirmed to shipped, with each transition protected by a policy.</p>
+            </article>
+            <article class="lesson-card">
+                <span class="lesson-number">09 · OPTIONAL PRACTICE</span>
+                <h3>Build a small Todo app</h3>
+                <p>Reuse the CRUD route, validation, and ownership patterns in a short exercise.</p>
             </article>
         </div>
 

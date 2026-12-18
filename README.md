@@ -61,11 +61,11 @@ This sequence is the learning method: start with a marketplace action, trace the
 1. A buyer adds product IDs and quantities to a cart held in the server-side session.
 2. The cart reloads current prices and stock from the products table instead of trusting browser values.
 3. A signed-in buyer submits the cart to checkout.
-4. [CartController.php](app/Http/Controllers/CartController.php) checks stock and creates the order plus line items in one database transaction.
+4. Each demo order contains products from one seller. [CartController.php](app/Http/Controllers/CartController.php) checks stock and creates the buyer order, seller relationship, and line items in one database transaction.
 5. Each order item stores the product name and unit price as a snapshot, so later listing edits do not rewrite history.
 6. [OrderPolicy.php](app/Policies/OrderPolicy.php) makes sure buyers can only view their own orders.
 
-The checkout reduces stock and records a demo order. A buyer can cancel an order while it is still placed; cancellation restores stock and changes the status in one transaction. The app does not collect payment or shipping details.
+The checkout reduces stock and records a demo order. A buyer can cancel an order while it is still placed; the owning seller can then confirm it and mark it shipped. Each status change checks the relevant policy and advances one step inside a transaction. The app does not collect payment or shipping details.
 
 ## What the catalog module teaches
 
@@ -93,6 +93,7 @@ resources/views/layouts/    Share the catalog frame and navigation
 resources/views/products/   Render the catalog, forms, and product page
 resources/views/cart/       Render the session cart
 resources/views/orders/     Render one buyer's saved orders
+resources/views/seller/     Render the owning seller's order workflow
 routes/web.php              Connect catalog URLs to controller actions
 public/css/                 Keep the first UI lesson build-tool free
 docs/                       Explain the catalog, seller accounts, and ownership
@@ -100,7 +101,7 @@ docs/                       Explain the catalog, seller accounts, and ownership
 
 ## Next modules
 
-1. Add seller-side fulfillment states and discuss how a seller should manage an order.
+1. Compare this one-seller-per-order design with seller sub-orders for a multi-vendor cart.
 2. Build the optional Todo CRUD exercise using the patterns from the catalog.
 3. Keep real payment integration as a separate advanced topic.
 

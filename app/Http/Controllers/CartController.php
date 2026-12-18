@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,8 @@ class CartController extends Controller
         $items = [];
         $totalCents = 0;
         $canCheckout = true;
+        $singleSeller = true;
+        $cartSellerId = null;
 
         foreach ($cart as $productId => $quantity) {
             $validQuantity = filter_var($quantity, FILTER_VALIDATE_INT, [
@@ -61,6 +64,17 @@ class CartController extends Controller
             $lineCents = $this->priceToCents($product->price) * $quantity;
             $lineCanBeOrdered = $product->is_available && $product->stock >= $quantity;
             $canCheckout = $canCheckout && $lineCanBeOrdered;
+
+            if ($product->seller_id === null) {
+                $singleSeller = false;
+                $canCheckout = false;
+            } elseif ($cartSellerId === null) {
+                $cartSellerId = $product->seller_id;
+            } elseif ($cartSellerId !== $product->seller_id) {
+                $singleSeller = false;
+                $canCheckout = false;
+            }
+
             $totalCents += $lineCents;
 
             $items[] = [
@@ -77,6 +91,7 @@ class CartController extends Controller
             'items' => $items,
             'total' => $this->centsToDecimal($totalCents),
             'canCheckout' => $canCheckout && $items !== [],
+            'singleSeller' => $singleSeller,
         ]);
     }
 
@@ -85,6 +100,12 @@ class CartController extends Controller
      */
     public function store(Request $request, Product $product): RedirectResponse
     {
+        if ($product->seller_id === null) {
+            return redirect()
+                ->route('cart.index')
+                ->withErrors(['cart' => 'This earlier listing has no seller account and cannot be ordered.']);
+        }
+
         if (! $product->is_available || $product->stock < 1) {
             return redirect()
                 ->route('cart.index')
@@ -93,6 +114,25 @@ class CartController extends Controller
 
         $cart = $request->session()->get('cart', []);
         $cart = is_array($cart) ? $cart : [];
+
+        // Keep a demo order tied to one seller so one person owns the status workflow.
+        foreach (array_keys($cart) as $existingProductId) {
+            if (! ctype_digit((string) $existingProductId)) {
+                continue;
+            }
+
+            $existingProduct = Product::query()->find($existingProductId);
+
+            if (
+                $existingProduct !== null
+                && $existingProduct->seller_id !== $product->seller_id
+            ) {
+                return redirect()
+                    ->route('cart.index')
+                    ->withErrors(['cart' => 'This learning app keeps each order with one seller. Remove the other seller’s products first.']);
+            }
+        }
+
         $currentQuantity = (int) ($cart[$product->id] ?? 0);
 
         if ($currentQuantity >= min($product->stock, 1000)) {
@@ -169,10 +209,8 @@ class CartController extends Controller
         }
 
         $order = DB::transaction(function () use ($cart, $request): Order {
-            $order = $request->user()->orders()->create([
-                'status' => 'placed',
-                'total' => '0.00',
-            ]);
+            $sellerId = null;
+            $lockedProducts = [];
             $totalCents = 0;
             $maximumOrderCents = 9_999_999_999_999_999;
 
@@ -196,14 +234,45 @@ class CartController extends Controller
                     $product === null
                     || ! $product->is_available
                     || $product->stock < $validQuantity
+                    || $product->seller_id === null
                 ) {
                     throw ValidationException::withMessages([
                         'cart' => 'A cart item changed or sold out. Review the cart and try again.',
                     ]);
                 }
 
+                if ($sellerId !== null && $sellerId !== $product->seller_id) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'This learning app keeps each order with one seller. Split the cart and try again.',
+                    ]);
+                }
+
+                $sellerId = $product->seller_id;
+                $lockedProducts[] = [
+                    'product' => $product,
+                    'quantity' => $validQuantity,
+                ];
+            }
+
+            if ($sellerId === null) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Add a product from a seller account before placing an order.',
+                ]);
+            }
+
+            $seller = User::query()->findOrFail($sellerId);
+            $order = $request->user()->orders()->make([
+                'status' => 'placed',
+                'total' => '0.00',
+            ]);
+            $order->seller()->associate($seller);
+            $order->save();
+
+            foreach ($lockedProducts as $line) {
+                $product = $line['product'];
+                $quantity = $line['quantity'];
                 $unitCents = $this->priceToCents($product->price);
-                $lineCents = $unitCents * $validQuantity;
+                $lineCents = $unitCents * $quantity;
 
                 if ($totalCents > $maximumOrderCents - $lineCents) {
                     throw ValidationException::withMessages([
@@ -218,11 +287,11 @@ class CartController extends Controller
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'unit_price' => $product->price,
-                    'quantity' => $validQuantity,
+                    'quantity' => $quantity,
                     'line_total' => $this->centsToDecimal($lineCents),
                 ]);
 
-                $product->stock -= $validQuantity;
+                $product->stock -= $quantity;
                 $product->save();
             }
 

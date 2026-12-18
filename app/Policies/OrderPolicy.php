@@ -22,4 +22,21 @@ class OrderPolicy
     {
         return $this->view($user, $order) && $order->status === 'placed';
     }
+
+    /**
+     * A seller may open an order only when the order belongs to that seller.
+     */
+    public function viewForSeller(User $user, Order $order): bool
+    {
+        return $order->seller_id !== null && $user->id === $order->seller_id;
+    }
+
+    /**
+     * A seller may advance an order that has not already been shipped or cancelled.
+     */
+    public function updateStatus(User $user, Order $order): bool
+    {
+        return $this->viewForSeller($user, $order)
+            && in_array($order->status, ['placed', 'confirmed'], true);
+    }
 }

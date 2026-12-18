@@ -38,6 +38,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::get('/seller/orders', [OrderController::class, 'sellerIndex'])->name('seller.orders.index');
+    Route::get('/seller/orders/{order}', [OrderController::class, 'sellerShow'])->name('seller.orders.show');
+    Route::patch('/seller/orders/{order}/status', [OrderController::class, 'updateStatus'])
+        ->name('seller.orders.update-status');
 });
 
 /*

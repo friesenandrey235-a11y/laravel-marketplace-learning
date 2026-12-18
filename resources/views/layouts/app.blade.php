@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="Build a Laravel marketplace and follow listings from seller forms to buyer orders.">
+        <meta name="description" content="Build a Laravel marketplace and follow listings from seller forms through buyer orders.">
     <title>@yield('title', 'Market Workshop · Laravel Learning Project')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
@@ -22,6 +22,7 @@
                 @auth
                     <span class="nav-user">{{ auth()->user()->name }}</span>
                     <a href="{{ route('orders.index') }}">My orders</a>
+                    <a href="{{ route('seller.orders.index') }}">My sales</a>
                     <a class="nav-cta" href="{{ route('products.create') }}">List a product</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
