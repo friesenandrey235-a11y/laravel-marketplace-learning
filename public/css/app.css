@@ -107,6 +107,30 @@ a:hover {
     background: var(--surface);
 }
 
+.site-nav form {
+    margin: 0;
+}
+
+.site-nav .nav-user {
+    color: var(--muted);
+    font-size: 0.86rem;
+}
+
+.site-nav .nav-logout {
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.site-nav .nav-logout:hover {
+    color: var(--green-dark);
+}
+
 .page-shell {
     min-height: calc(100vh - 150px);
     padding-block: 3.25rem 4rem;
@@ -638,6 +662,8 @@ tbody tr:last-child td {
 
     .site-nav {
         gap: 0.55rem;
+        flex-wrap: wrap;
+        justify-content: end;
     }
 
     .site-nav a {

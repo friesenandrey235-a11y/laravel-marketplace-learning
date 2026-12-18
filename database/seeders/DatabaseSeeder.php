@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         // Create categories first because each sample product points to one of them.
         $this->call([
             CategorySeeder::class,
+            SellerSeeder::class,
             ProductSeeder::class,
         ]);
     }

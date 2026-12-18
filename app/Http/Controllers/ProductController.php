@@ -6,6 +6,7 @@ use App\Http\Requests\ProductFormRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -20,7 +21,7 @@ class ProductController extends Controller
     {
         return view('products.index', [
             // Eager loading fetches categories together instead of once per product row.
-            'products' => Product::query()->with('category')->latest()->paginate(10),
+            'products' => Product::query()->with(['category', 'seller'])->latest()->paginate(10),
         ]);
     }
 
@@ -40,7 +41,8 @@ class ProductController extends Controller
      */
     public function store(ProductFormRequest $request): RedirectResponse
     {
-        $product = Product::create($request->validated());
+        // Creating through the signed-in user's relation sets seller_id from the session.
+        $product = $request->user()->products()->create($request->validated());
 
         return redirect()
             ->route('products.show', $product)
@@ -52,6 +54,8 @@ class ProductController extends Controller
      */
     public function show(Product $product): View
     {
+        $product->load(['category', 'seller']);
+
         return view('products.show', [
             'product' => $product,
         ]);
@@ -62,6 +66,8 @@ class ProductController extends Controller
      */
     public function edit(Product $product): View
     {
+        Gate::authorize('update', $product);
+
         return view('products.edit', [
             'product' => $product,
             'categories' => Category::query()->orderBy('name')->get(),
@@ -73,6 +79,8 @@ class ProductController extends Controller
      */
     public function update(ProductFormRequest $request, Product $product): RedirectResponse
     {
+        Gate::authorize('update', $product);
+
         $product->update($request->validated());
 
         return redirect()
@@ -85,6 +93,8 @@ class ProductController extends Controller
      */
     public function destroy(Product $product): RedirectResponse
     {
+        Gate::authorize('delete', $product);
+
         $product->delete();
 
         return redirect()

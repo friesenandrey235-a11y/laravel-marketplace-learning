@@ -18,7 +18,17 @@
 
             <nav class="site-nav" aria-label="Main navigation">
                 <a href="{{ route('products.index') }}">Product catalog</a>
-                <a class="nav-cta" href="{{ route('products.create') }}">List a product</a>
+                @auth
+                    <span class="nav-user">{{ auth()->user()->name }}</span>
+                    <a class="nav-cta" href="{{ route('products.create') }}">List a product</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="nav-logout" type="submit">Sign out</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Sign in</a>
+                    <a class="nav-cta" href="{{ route('register') }}">Become a seller</a>
+                @endauth
             </nav>
         </div>
     </header>

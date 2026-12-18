@@ -9,7 +9,11 @@
             <h1>Products</h1>
             <p class="lead">Each row is a listing from the <code>products</code> table, joined to its category.</p>
         </div>
-        <a class="button" href="{{ route('products.create') }}">List a product</a>
+        @auth
+            <a class="button" href="{{ route('products.create') }}">List a product</a>
+        @else
+            <a class="button" href="{{ route('register') }}">Become a seller</a>
+        @endauth
     </div>
 
     @if ($products->isEmpty())
@@ -17,8 +21,12 @@
         <section class="empty-state">
             <p class="eyebrow">No products in the catalog yet</p>
             <h2>Your first listing starts with a form.</h2>
-            <p>Choose a category, enter a price and stock count, then follow the saved row here.</p>
-            <a class="button" href="{{ route('products.create') }}">Create the first listing</a>
+            <p>Sign in as a seller, choose a category, enter a price and stock count, then follow the saved row here.</p>
+            @auth
+                <a class="button" href="{{ route('products.create') }}">Create the first listing</a>
+            @else
+                <a class="button" href="{{ route('register') }}">Become the first seller</a>
+            @endauth
         </section>
     @else
         {{-- Eager-loaded category data lets this table show each relationship without extra queries per row. --}}
@@ -29,6 +37,7 @@
                         <tr>
                             <th scope="col">Product</th>
                             <th scope="col">Category</th>
+                            <th scope="col">Seller</th>
                             <th scope="col">Price</th>
                             <th scope="col">Stock</th>
                             <th scope="col">Status</th>
@@ -43,6 +52,7 @@
                                     <span class="table-subtitle">/{{ $product->slug }}</span>
                                 </td>
                                 <td>{{ $product->category->name }}</td>
+                                <td>{{ $product->seller?->name ?? 'Legacy listing' }}</td>
                                 <td>${{ $product->price }}</td>
                                 <td>{{ $product->stock }}</td>
                                 <td>
@@ -51,7 +61,11 @@
                                     </span>
                                 </td>
                                 <td class="table-actions">
-                                    <a href="{{ route('products.edit', $product) }}">Edit</a>
+                                    @can('update', $product)
+                                        <a href="{{ route('products.edit', $product) }}">Edit</a>
+                                    @else
+                                        <span class="table-subtitle">View only</span>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach

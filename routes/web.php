@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
@@ -8,7 +10,26 @@ use Illuminate\View\View;
 Route::get('/', fn (): View => view('welcome'));
 
 /*
- * One resource declaration gives product listings their seven standard CRUD routes.
- * Run `php artisan route:list --path=products` to see each URL and controller action.
+ * Guests can create an account or sign in. The guest middleware keeps an authenticated
+ * seller from seeing these forms again.
  */
-Route::resource('products', ProductController::class);
+Route::middleware('guest')->group(function (): void {
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:5,1');
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:5,1');
+});
+
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
+/*
+ * Browsing is public. Creating and changing a listing requires a signed-in seller;
+ * ProductPolicy then checks that the seller owns the specific row being changed.
+ * Run php artisan route:list --path=products to inspect these routes.
+ */
+Route::resource('products', ProductController::class)->only(['index', 'show']);
+Route::resource('products', ProductController::class)
+    ->only(['create', 'store', 'edit', 'update', 'destroy'])
+    ->middleware('auth');

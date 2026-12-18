@@ -9,7 +9,7 @@ Run the app and browse the sample items. Choose **List a product**, enter a name
 1. `resources/views/products/partials/form.blade.php` sets the form action to the named `products.store` route.
 2. `routes/web.php` maps `POST /products` to `ProductController::store`.
 3. Laravel resolves `ProductFormRequest` and checks the submitted fields.
-4. The controller passes `$request->validated()` to `Product::create`.
+4. The controller passes `$request->validated()` to the signed-in seller's `products()->create` relationship.
 5. Eloquent inserts a row into the `products` table.
 6. The controller redirects to `products.show`, and the Blade page renders the saved listing.
 

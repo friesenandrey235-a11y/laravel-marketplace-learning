@@ -10,6 +10,7 @@
                 <h1>{{ $product->name }}</h1>
                 <p class="table-subtitle">/{{ $product->slug }}</p>
                 <p class="category-line">Filed under <span class="badge badge-category">{{ $product->category->name }}</span></p>
+                <p class="category-line">Listed by {{ $product->seller?->name ?? 'an earlier catalog entry' }}</p>
             </div>
             <span class="badge {{ $product->is_available ? 'badge-available' : 'badge-unavailable' }}">
                 {{ $product->is_available ? 'Available' : 'Unavailable' }}
@@ -32,14 +33,18 @@
 
         <footer class="detail-actions">
             <a class="button button-secondary" href="{{ route('products.index') }}">Back to catalog</a>
-            <a class="button" href="{{ route('products.edit', $product) }}">Edit listing</a>
+            @can('update', $product)
+                <a class="button" href="{{ route('products.edit', $product) }}">Edit listing</a>
+            @endcan
 
-            {{-- DELETE uses a POST form because browser forms do not send DELETE directly. --}}
-            <form method="POST" action="{{ route('products.destroy', $product) }}">
-                @csrf
-                @method('DELETE')
-                <button class="button button-danger" type="submit">Delete listing</button>
-            </form>
+            @can('delete', $product)
+                {{-- DELETE uses a POST form because browser forms do not send DELETE directly. --}}
+                <form method="POST" action="{{ route('products.destroy', $product) }}">
+                    @csrf
+                    @method('DELETE')
+                    <button class="button button-danger" type="submit">Delete listing</button>
+                </form>
+            @endcan
         </footer>
     </article>
 @endsection

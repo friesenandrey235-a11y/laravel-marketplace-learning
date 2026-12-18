@@ -7,6 +7,8 @@ Use the catalog as the lesson. Open the app, choose a real marketplace action, t
 1. [List your first product](lessons/01-list-a-product.md) — trace the listing form from the browser to the product page.
 2. [Connect a product to a category](lessons/02-product-categories.md) — learn foreign keys, `belongsTo`, `hasMany`, and eager loading through catalog rows.
 3. [Check price and stock](lessons/03-validate-a-listing.md) — read the validation rules and see how Blade returns helpful form errors.
+4. [Become a seller](lessons/04-create-a-seller-account.md) — register, sign in, and follow a password into Laravel's session authentication.
+5. [Protect your listing](lessons/05-own-a-listing.md) — connect users to products and use a policy to check ownership before edits or deletion.
 
 ## Study each change
 
@@ -22,4 +24,4 @@ The declaration in `routes/web.php` creates the catalog's resource routes. To se
 php artisan route:list --path=products
 ```
 
-The [Laravel documentation](https://laravel.com/docs) is a good reference after you have seen the idea work in Market Workshop.
+The next marketplace step is a cart and orders with line items. The [Laravel documentation](https://laravel.com/docs) is a good reference after you have seen the idea work in Market Workshop.

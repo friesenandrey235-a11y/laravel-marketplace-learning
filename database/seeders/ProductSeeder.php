@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class ProductSeeder extends Seeder
@@ -13,6 +14,9 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
+        // Give the sample listings one owner so students can explore seller policies.
+        $seller = User::query()->where('email', 'seller@example.test')->firstOrFail();
+
         // Each sample listing uses a category row seeded before this seeder runs.
         $sampleProducts = [
             [
@@ -49,18 +53,25 @@ class ProductSeeder extends Seeder
                 ->where('name', $sampleProduct['category'])
                 ->firstOrFail();
 
-            // Looking up by slug makes this seeder safe to run more than once.
-            Product::firstOrCreate(
-                ['slug' => $sampleProduct['slug']],
-                [
+            // Looking up by slug keeps this seeder safe to run more than once.
+            $product = Product::query()->where('slug', $sampleProduct['slug'])->first();
+
+            if ($product === null) {
+                // Create through the seller relationship so Eloquent sets seller_id.
+                $seller->products()->create([
                     'category_id' => $category->id,
                     'name' => $sampleProduct['name'],
+                    'slug' => $sampleProduct['slug'],
                     'description' => $sampleProduct['description'],
                     'price' => $sampleProduct['price'],
                     'stock' => $sampleProduct['stock'],
                     'is_available' => $sampleProduct['is_available'],
-                ],
-            );
+                ]);
+            } elseif ($product->seller_id === null) {
+                // Older sample rows may predate seller ownership; attach only these known demos.
+                $product->seller()->associate($seller);
+                $product->save();
+            }
         }
     }
 }

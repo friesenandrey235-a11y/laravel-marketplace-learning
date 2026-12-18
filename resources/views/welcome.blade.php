@@ -11,7 +11,8 @@
                 <p class="hero-copy">
                     Start with a real action: add a product to the catalog. Follow its name,
                     category, price, and stock through Laravel's routes, validation, controller,
-                    database, and Blade pages.
+                    database, and Blade pages. Then sign in as a seller and see how the app
+                    protects each listing.
                 </p>
                 <div class="hero-actions">
                     <a class="button" href="{{ route('products.index') }}">Browse the catalog</a>
@@ -25,8 +26,8 @@
                 <div class="flow-step"><strong>Product form</strong><span>browser input</span></div>
                 <div class="flow-step"><strong>POST /products</strong><span>web route</span></div>
                 <div class="flow-step"><strong>ProductFormRequest</strong><span>checks fields</span></div>
-                <div class="flow-step"><strong>category_id</strong><span>links two rows</span></div>
-                <div class="flow-step"><strong>ProductController</strong><span>saves the listing</span></div>
+                <div class="flow-step"><strong>seller_id</strong><span>records ownership</span></div>
+                <div class="flow-step"><strong>ProductPolicy</strong><span>checks who may edit</span></div>
                 <div class="flow-step"><strong>products table</strong><span>keeps the row</span></div>
                 <div class="flow-step"><strong>Product page</strong><span>shows the result</span></div>
             </aside>
@@ -36,8 +37,8 @@
     <section class="learning-section" id="learning-path">
         <div class="section-heading">
             <p class="eyebrow">A story through the code</p>
-            <h2>Each lesson follows the same product.</h2>
-            <p class="lead">See the code where the catalog uses it, then try a small change while the flow is still fresh.</p>
+            <h2>Each lesson follows a seller through the market.</h2>
+            <p class="lead">See where the app checks input, saves a listing, and decides which seller may change it.</p>
         </div>
 
         <div class="lesson-grid">
@@ -67,20 +68,25 @@
                 <p>Follow the product's foreign key to a category through Eloquent relationships.</p>
             </article>
             <article class="lesson-card">
-                <span class="lesson-number">06 · GROW THE MARKET</span>
-                <h3>Add sellers and orders</h3>
-                <p>Continue with ownership, login, carts, and order records after this catalog lesson.</p>
+                <span class="lesson-number">06 · BECOME A SELLER</span>
+                <h3>Register and sign in</h3>
+                <p>See how Laravel validates account details, hashes passwords, and remembers a signed-in seller.</p>
             </article>
             <article class="lesson-card">
-                <span class="lesson-number">07 · PRACTICE</span>
-                <h3>Try a small Todo app</h3>
-                <p>Reuse the CRUD route and form patterns in a short optional exercise.</p>
+                <span class="lesson-number">07 · PROTECT A LISTING</span>
+                <h3>Connect sellers to products</h3>
+                <p>Follow the seller foreign key and let a policy decide who can edit or delete each listing.</p>
+            </article>
+            <article class="lesson-card">
+                <span class="lesson-number">08 · WHAT COMES NEXT</span>
+                <h3>Build a cart and orders</h3>
+                <p>Extend the marketplace with order rows and line items after learning who owns each listing.</p>
             </article>
         </div>
 
         <p class="notice">
-            This catalog keeps sign-in and seller ownership out of the first lesson so the listing flow stays visible.
-            Add authentication and authorization before making write pages public.
+            Product browsing is public. Listing changes require a seller account and the owner policy.
+            Email verification, password recovery, and real payment processing are later lessons.
         </p>
     </section>
 @endsection
