@@ -29,6 +29,12 @@ The orders route requires sign-in. OrderPolicy adds the resource-specific rule: 
 
 This project treats one account as both a possible seller and buyer. There is no role column because the current features do not need separate account types.
 
+## Try one status transition
+
+A buyer may cancel an order while its status is still placed. OrderPolicy checks both ownership and status. OrderController locks the order, returns each surviving product quantity to stock, and marks the order cancelled inside one transaction. A second cancellation is denied, so the same units cannot be restored twice.
+
+The demo has only two states: placed and cancelled. It does not pretend that a seller has packed or shipped a real order.
+
 ## Explore the files
 
 | File | What it teaches |
@@ -38,6 +44,7 @@ This project treats one account as both a possible seller and buyer. There is no
 | app/Models/Order.php | BelongsTo connects an order to its buyer; HasMany connects its lines |
 | app/Models/OrderItem.php | Stores a historical name and price for each line |
 | app/Http/Controllers/CartController.php | Coordinates stock checks and writes inside a transaction |
+| app/Http/Controllers/OrderController.php | Cancels a placed order and restores its stock |
 | app/Policies/OrderPolicy.php | Prevents one buyer from opening another buyer's order |
 | resources/views/orders/ | Shows only the signed-in buyer's saved order history |
 
@@ -48,8 +55,9 @@ Read Laravel's [database transaction guide](https://laravel.com/docs/13.x/databa
 1. Add two different products and place an order.
 2. Open **My orders** and inspect the order total and its lines.
 3. As a seller, edit a product's price. The past order should keep its original price.
-4. Try to open an order URL while signed in as another account. The server should deny access.
-5. Reduce a product's stock, then try to order more than remains. Checkout should reject the cart without creating partial order rows.
+4. Cancel an order while it is still placed and check that the units return to stock.
+5. Try to cancel it again or open another buyer's order. The server should deny both actions.
+6. Reduce a product's stock, then try to order more than remains. Checkout should reject the cart without creating partial order rows.
 
 **Checkpoint:** What must be written inside the same transaction? Explain what could go wrong if stock were reduced in a separate request after the order was saved.
 

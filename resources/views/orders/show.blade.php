@@ -39,6 +39,12 @@
         <footer class="detail-actions">
             <a class="button button-secondary" href="{{ route('orders.index') }}">Back to my orders</a>
             <a class="button" href="{{ route('products.index') }}">Continue browsing</a>
+            @can('cancel', $order)
+                <form method="POST" action="{{ route('orders.cancel', $order) }}">
+                    @csrf
+                    <button class="button button-danger" type="submit">Cancel order</button>
+                </form>
+            @endcan
         </footer>
     </article>
 @endsection

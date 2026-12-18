@@ -26,4 +26,4 @@ The declaration in `routes/web.php` creates the catalog's resource routes. To se
 php artisan route:list --path=products
 ```
 
-The next marketplace step is to add simple order statuses and practice a Todo app as a short optional exercise. The [Laravel documentation](https://laravel.com/docs) is a good reference after you have seen the idea work in Market Workshop.
+The next marketplace step is to add seller-side fulfillment states and practice a Todo app as a short optional exercise. The [Laravel documentation](https://laravel.com/docs) is a good reference after you have seen the idea work in Market Workshop.

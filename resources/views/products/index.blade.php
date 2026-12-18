@@ -56,8 +56,8 @@
                                 <td>${{ $product->price }}</td>
                                 <td>{{ $product->stock }}</td>
                                 <td>
-                                    <span class="badge {{ $product->is_available ? 'badge-available' : 'badge-unavailable' }}">
-                                        {{ $product->is_available ? 'Available' : 'Unavailable' }}
+                                    <span class="badge {{ $product->is_available && $product->stock > 0 ? 'badge-available' : 'badge-unavailable' }}">
+                                        {{ ! $product->is_available ? 'Unavailable' : ($product->stock > 0 ? 'Available' : 'Out of stock') }}
                                     </span>
                                 </td>
                                 <td class="table-actions">

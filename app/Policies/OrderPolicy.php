@@ -14,4 +14,12 @@ class OrderPolicy
     {
         return $user->id === $order->user_id;
     }
+
+    /**
+     * A buyer can cancel only their own order that has not moved past placement.
+     */
+    public function cancel(User $user, Order $order): bool
+    {
+        return $this->view($user, $order) && $order->status === 'placed';
+    }
 }

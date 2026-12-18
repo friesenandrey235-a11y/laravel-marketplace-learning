@@ -65,7 +65,7 @@ This sequence is the learning method: start with a marketplace action, trace the
 5. Each order item stores the product name and unit price as a snapshot, so later listing edits do not rewrite history.
 6. [OrderPolicy.php](app/Policies/OrderPolicy.php) makes sure buyers can only view their own orders.
 
-The checkout reduces stock and records a demo order. It does not collect payment or shipping details. The database transaction keeps order rows and stock updates together if a checkout cannot finish.
+The checkout reduces stock and records a demo order. A buyer can cancel an order while it is still placed; cancellation restores stock and changes the status in one transaction. The app does not collect payment or shipping details.
 
 ## What the catalog module teaches
 
@@ -100,7 +100,7 @@ docs/                       Explain the catalog, seller accounts, and ownership
 
 ## Next modules
 
-1. Add simple order status changes and discuss transaction boundaries.
+1. Add seller-side fulfillment states and discuss how a seller should manage an order.
 2. Build the optional Todo CRUD exercise using the patterns from the catalog.
 3. Keep real payment integration as a separate advanced topic.
 

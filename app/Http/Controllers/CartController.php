@@ -223,11 +223,6 @@ class CartController extends Controller
                 ]);
 
                 $product->stock -= $validQuantity;
-
-                if ($product->stock === 0) {
-                    $product->is_available = false;
-                }
-
                 $product->save();
             }
 
