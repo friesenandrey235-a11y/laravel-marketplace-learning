@@ -33,6 +33,15 @@
 
         <footer class="detail-actions">
             <a class="button button-secondary" href="{{ route('products.index') }}">Back to catalog</a>
+            @if ($product->is_available && $product->stock > 0)
+                <form method="POST" action="{{ route('cart.store', $product) }}">
+                    @csrf
+                    <button class="button" type="submit">Add to cart</button>
+                </form>
+            @else
+                <span class="badge badge-unavailable">Out of stock</span>
+            @endif
+
             @can('update', $product)
                 <a class="button" href="{{ route('products.edit', $product) }}">Edit listing</a>
             @endcan

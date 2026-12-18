@@ -2,7 +2,7 @@
 
 ## Start in the catalog
 
-Run the app and browse the sample items. Choose **List a product**, enter a name, category, slug, description, price, and stock count, then save it. Your goal is to find which files carried that one listing from the form to the page you see afterward.
+Run the app and browse the sample items. Sign in with the local demo account from the root README, choose **List a product**, enter a name, category, slug, description, price, and stock count, then save it. Your goal is to find which files carried that one listing from the form to the page you see afterward.
 
 ## Follow the request
 
@@ -34,6 +34,8 @@ The redirect is a new browser request. Refreshing the product page therefore doe
 | Show the edit form | `GET /products/{product}/edit` | `edit` |
 | Save an edit | `PUT` or `PATCH /products/{product}` | `update` |
 | Remove a listing | `DELETE /products/{product}` | `destroy` |
+
+The catalog and product pages are public. The create and edit forms require sign-in, and the owner policy protects edits and deletion.
 
 ## Try it
 

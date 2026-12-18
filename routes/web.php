@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
@@ -24,12 +26,25 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/items/{product}', [CartController::class, 'store'])->name('cart.store');
+Route::patch('/cart/items/{product}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/items/{product}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/cart/checkout', [CartController::class, 'checkout'])
+    ->middleware('auth')
+    ->name('cart.checkout');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+});
+
 /*
  * Browsing is public. Creating and changing a listing requires a signed-in seller;
  * ProductPolicy then checks that the seller owns the specific row being changed.
  * Run php artisan route:list --path=products to inspect these routes.
  */
-Route::resource('products', ProductController::class)->only(['index', 'show']);
 Route::resource('products', ProductController::class)
     ->only(['create', 'store', 'edit', 'update', 'destroy'])
     ->middleware('auth');
+Route::resource('products', ProductController::class)->only(['index', 'show']);

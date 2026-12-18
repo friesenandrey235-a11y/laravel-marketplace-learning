@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 class ProductFormRequest extends FormRequest
 {
     /**
-     * Keep the first catalog lesson open; seller ownership comes in a later module.
+     * The route requires a signed-in seller; this request focuses on field validation.
      */
     public function authorize(): bool
     {
@@ -40,7 +40,7 @@ class ProductFormRequest extends FormRequest
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'slug' => ['required', 'alpha_dash', 'max:180', $slugMustBeUnique],
             'description' => ['required', 'string', 'max:10000'],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
             'stock' => ['required', 'integer', 'min:0'],
             'is_available' => ['required', 'boolean'],
         ];

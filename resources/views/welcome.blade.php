@@ -78,9 +78,9 @@
                 <p>Follow the seller foreign key and let a policy decide who can edit or delete each listing.</p>
             </article>
             <article class="lesson-card">
-                <span class="lesson-number">08 · WHAT COMES NEXT</span>
-                <h3>Build a cart and orders</h3>
-                <p>Extend the marketplace with order rows and line items after learning who owns each listing.</p>
+                <span class="lesson-number">08 · PLACE A DEMO ORDER</span>
+                <h3>Turn a cart into an order</h3>
+                <p>See a session cart become related order rows while the app checks stock and keeps a price snapshot.</p>
             </article>
         </div>
 

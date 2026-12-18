@@ -8,12 +8,12 @@ To see a server-side price error, temporarily remove the `min` attribute from th
 
 ## Read the price and stock rules
 
-- `price` must be numeric, positive, and have at most two decimal places.
+- `price` must be numeric, positive, no higher than 99,999,999.99, and have at most two decimal places.
 - `stock` must be a whole number greater than or equal to zero.
 - `category_id` must refer to a category that exists.
 - `slug` must be unique. On update, the rule ignores the current product so its unchanged slug remains valid.
 
-The migration stores `price` in a decimal column with two places and `stock` as an unsigned integer. These are different shapes of data, so the request rules and column types make the intended values visible. The Product model casts the price to a two-place decimal string for display; this starter does not calculate totals or process money.
+The migration stores `price` in a decimal column with two places and `stock` as an unsigned integer. These are different shapes of data, so the request rules and column types make the intended values visible. The Product model casts the price to a two-place decimal string for display. CartController later converts prices to integer cents to calculate cart and order totals; the app never collects payment.
 
 When a rule fails, Laravel redirects back with the errors and old input. In the shared Blade form, `@error` prints the message and `old('price', $product->price)` keeps the entered price in the field. The controller saves `$request->validated()` rather than every value the browser sent.
 

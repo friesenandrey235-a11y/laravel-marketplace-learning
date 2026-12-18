@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Build a Laravel marketplace catalog and follow a listing through the backend.">
+        <meta name="description" content="Build a Laravel marketplace and follow listings from seller forms to buyer orders.">
     <title>@yield('title', 'Market Workshop · Laravel Learning Project')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
@@ -18,8 +18,10 @@
 
             <nav class="site-nav" aria-label="Main navigation">
                 <a href="{{ route('products.index') }}">Product catalog</a>
+                <a href="{{ route('cart.index') }}">Cart ({{ array_sum(session('cart', [])) }})</a>
                 @auth
                     <span class="nav-user">{{ auth()->user()->name }}</span>
+                    <a href="{{ route('orders.index') }}">My orders</a>
                     <a class="nav-cta" href="{{ route('products.create') }}">List a product</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -42,7 +44,7 @@
     </main>
 
     <footer class="site-footer">
-        <p>One product listing at a time: from a browser form to a related database record.</p>
+        <p>Follow a product from a seller's form to a buyer's order record.</p>
     </footer>
 </body>
 </html>

@@ -439,6 +439,54 @@ tbody tr:last-child td {
     gap: 0.8rem;
 }
 
+.quantity-form,
+.cart-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.quantity-form input {
+    width: 5.5rem;
+    padding: 0.55rem;
+    border: 1px solid #bdcbc2;
+    border-radius: 0.55rem;
+    font: inherit;
+}
+
+.quantity-form .button {
+    min-height: 38px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.86rem;
+}
+
+.cart-actions {
+    flex-wrap: wrap;
+    justify-content: end;
+    margin-top: 1.2rem;
+}
+
+.cart-actions form {
+    margin: 0;
+}
+
+.order-lines {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.order-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.8rem;
+}
+
+.order-line + .order-line {
+    border-top: 1px solid var(--line);
+}
+
 .pagination-wrap {
     padding: 1rem 1.2rem;
     border-top: 1px solid var(--line);
@@ -545,6 +593,14 @@ tbody tr:last-child td {
 .field-error {
     color: var(--coral);
     font-weight: 650;
+}
+
+.validation-summary {
+    padding: 0.8rem 1rem 0.8rem 2rem;
+    border: 1px solid #f1d4cf;
+    border-radius: 0.7rem;
+    color: var(--coral);
+    background: #fff7f5;
 }
 
 .form-actions {

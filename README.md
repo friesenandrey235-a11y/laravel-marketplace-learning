@@ -2,7 +2,7 @@
 
 Market Workshop is a small Laravel marketplace built as a guided backend course. A student first follows a product from its form through validation and Eloquent into SQLite, then creates a seller account and learns why only the owner may edit or remove that listing.
 
-The course keeps the application story in view: create a listing, connect it to a category and seller, then protect it with authentication and a policy. The next module adds a cart and order records. Real payment processing stays outside the current scope.
+The course keeps the application story in view: create a listing, connect it to a category and seller, protect it with a policy, then turn a buyer's cart into related order records. Real payment processing stays outside the current scope.
 
 Code comments, interface text, and the main lessons are in English for the public Laravel community. A Russian guide is available in [`docs/ru/README.md`](docs/ru/README.md).
 
@@ -56,6 +56,17 @@ When you submit **List a product**, Laravel passes the listing through a small s
 
 This sequence is the learning method: start with a marketplace action, trace the data, and inspect where it lands. The comments explain meaningful code blocks; the lessons add the reasoning and small practice tasks.
 
+## Follow a buyer through checkout
+
+1. A buyer adds product IDs and quantities to a cart held in the server-side session.
+2. The cart reloads current prices and stock from the products table instead of trusting browser values.
+3. A signed-in buyer submits the cart to checkout.
+4. [CartController.php](app/Http/Controllers/CartController.php) checks stock and creates the order plus line items in one database transaction.
+5. Each order item stores the product name and unit price as a snapshot, so later listing edits do not rewrite history.
+6. [OrderPolicy.php](app/Policies/OrderPolicy.php) makes sure buyers can only view their own orders.
+
+The checkout reduces stock and records a demo order. It does not collect payment or shipping details. The database transaction keeps order rows and stock updates together if a checkout cannot finish.
+
 ## What the catalog module teaches
 
 | Marketplace action | Where to look | Backend idea |
@@ -67,19 +78,21 @@ This sequence is the learning method: start with a marketplace action, trace the
 | Save an edit | `update` and the shared form partial | PUT, old form input, a unique slug rule |
 | Remove a listing | `destroy` and the delete form | DELETE, CSRF protection, redirects |
 
-The schema stores price as a decimal with two places and stock as a non-negative whole number. The product form validates both before saving. The availability checkbox is a listing status; it does not change inventory or create an order yet.
+The schema stores price as a decimal with two places and stock as a non-negative whole number. The product form validates both before saving. The availability checkbox is separate from stock: marking a product available does not restore inventory. Cart checkout reduces stock and creates a demo order, but it does not collect payment.
 
 ## Project map
 
 ```text
 app/Http/Controllers/       Coordinate catalog requests and responses
 app/Http/Requests/          Validate seller account and listing input
-app/Models/                 Represent products, categories, and users
-app/Policies/               Check seller ownership before changes
+app/Models/                 Represent products, categories, users, and orders
+app/Policies/               Check seller and buyer access before changes
 database/migrations/        Describe catalog tables and foreign keys
 database/seeders/           Add starter categories and sample listings
 resources/views/layouts/    Share the catalog frame and navigation
 resources/views/products/   Render the catalog, forms, and product page
+resources/views/cart/       Render the session cart
+resources/views/orders/     Render one buyer's saved orders
 routes/web.php              Connect catalog URLs to controller actions
 public/css/                 Keep the first UI lesson build-tool free
 docs/                       Explain the catalog, seller accounts, and ownership
@@ -87,8 +100,8 @@ docs/                       Explain the catalog, seller accounts, and ownership
 
 ## Next modules
 
-1. Add a cart, then model an order and its `order_items` as related database rows.
-2. Add simulated order status changes and discuss transaction boundaries.
+1. Add simple order status changes and discuss transaction boundaries.
+2. Build the optional Todo CRUD exercise using the patterns from the catalog.
 3. Keep real payment integration as a separate advanced topic.
 
 Registration and login use Laravel's session authentication. Email verification and password recovery are not implemented, and the seeded demo password is intentionally simple. This is a learning project, not a production marketplace; review and extend its account protections before deployment.
