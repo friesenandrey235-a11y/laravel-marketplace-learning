@@ -1,0 +1,45 @@
+@extends('layouts.app')
+
+@section('title', $product->name)
+
+@section('content')
+    <article class="detail-card">
+        <header class="detail-heading">
+            <div>
+                <p class="eyebrow">A product in the catalog</p>
+                <h1>{{ $product->name }}</h1>
+                <p class="table-subtitle">/{{ $product->slug }}</p>
+                <p class="category-line">Filed under <span class="badge badge-category">{{ $product->category->name }}</span></p>
+            </div>
+            <span class="badge {{ $product->is_available ? 'badge-available' : 'badge-unavailable' }}">
+                {{ $product->is_available ? 'Available' : 'Unavailable' }}
+            </span>
+        </header>
+
+        <dl class="product-facts">
+            <div>
+                <dt>Price</dt>
+                <dd>${{ $product->price }}</dd>
+            </div>
+            <div>
+                <dt>Units in stock</dt>
+                <dd>{{ $product->stock }}</dd>
+            </div>
+        </dl>
+
+        {{-- Curly braces escape descriptions so listing text is displayed as text, not HTML. --}}
+        <div class="product-description preserve-lines">{{ $product->description }}</div>
+
+        <footer class="detail-actions">
+            <a class="button button-secondary" href="{{ route('products.index') }}">Back to catalog</a>
+            <a class="button" href="{{ route('products.edit', $product) }}">Edit listing</a>
+
+            {{-- DELETE uses a POST form because browser forms do not send DELETE directly. --}}
+            <form method="POST" action="{{ route('products.destroy', $product) }}">
+                @csrf
+                @method('DELETE')
+                <button class="button button-danger" type="submit">Delete listing</button>
+            </form>
+        </footer>
+    </article>
+@endsection
